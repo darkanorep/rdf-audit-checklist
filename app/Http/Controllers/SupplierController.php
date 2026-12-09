@@ -65,4 +65,32 @@ class SupplierController extends Controller
     public function import(Request $request) {
         $this->supplierService->importSupplier($request);
     }
+
+    public function performanceRanking(Request $request)
+    {
+        $filters = $request->validate([
+            'period' => ['required', 'in:monthly,yearly'],
+            'year' => ['required', 'integer', 'between:1000,9999'],
+            'month' => [
+                'required_if:period,monthly',
+                'prohibited_unless:period,monthly',
+                'nullable',
+                'integer',
+                'between:1,12',
+            ],
+            'rating' => ['nullable', 'integer', 'between:1,5'],
+        ]);
+
+        $payload = $this->supplierService->getSupplierPerformanceRanking(
+            $filters['period'],
+            (int) $filters['year'],
+            isset($filters['month']) ? (int) $filters['month'] : null,
+            isset($filters['rating']) ? (int) $filters['rating'] : null
+        );
+
+        return $this->responseSuccess(
+            'Supplier performance ranking retrieved successfully.',
+            $payload
+        );
+    }
 }

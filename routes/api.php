@@ -30,6 +30,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::apiResource('roles', RoleController::class);
         Route::get('pending-users', [PendingUserController::class, 'index']);
         Route::post('suppliers/import', [SupplierController::class, 'import']);
+        Route::get('/suppliers/performance-ranking', [SupplierController::class, 'performanceRanking']);
         Route::apiResource('suppliers', SupplierController::class);
         Route::apiResource('category-types', CategoryTypeController::class);
         Route::post('checklists/{checklist}/publish', [CopyController::class, 'publish']);
