@@ -30,7 +30,10 @@ class AuthService
     public function logout() {
 
         $user = auth('sanctum')->user();
-        $user->tokens()->delete();
+        $token = $user->currentAccessToken();
+        if ($token) {
+            $token->delete();
+        }
         return $this->responseSuccess('Logged out successfully.');
     }
 }
