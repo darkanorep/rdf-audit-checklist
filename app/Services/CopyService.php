@@ -240,9 +240,40 @@ class CopyService
         }
 
         $sections = $this->attachSectionAverages($sections);
+        $sections = collect($sections)
+            ->map(function (array $section) {
+                $breakdown = $section['rating_breakdown'] ?? [];
+                $totalScore = (float) ($breakdown['sum'] ?? 0);
+                $itemCount = (int) ($breakdown['total_count'] ?? 0);
+                $weight = (float) ($section['percentage'] ?? 0);
+
+                $maxRating = 5;
+                $maxPossibleScore = $itemCount * $maxRating;
+
+                $scorePercentage = $maxPossibleScore > 0
+                    ? ($totalScore / $maxPossibleScore) * 100
+                    : 0;
+
+                $section['total_count_score'] = $maxPossibleScore;
+                $section['total_score'] = $totalScore;
+                $section['score_percentage'] = round($scorePercentage, 2);
+                $section['weighted_score'] = round(
+                    ($scorePercentage / 100) * $weight,
+                    2
+                );
+
+                return $section;
+            })
+            ->all();
+
+        $totalRawScore = round(collect($sections)->sum('total_score'), 2);
+        $totalWeightedScore = round(collect($sections)->sum('weighted_score'), 2);
+
         $sections = $this->attachAssignedUsers($sections);
 
         $copy->setAttribute('checklist', $sections);
+        $copy->setAttribute('total_raw_score', $totalRawScore);
+        $copy->setAttribute('total_weighted_score', $totalWeightedScore);
         $copy->setAttribute('is_closed', $copy->trashed());
 
         return $copy;

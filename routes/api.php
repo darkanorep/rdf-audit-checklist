@@ -45,7 +45,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
 
     Route::get('publish-checklists/{copy}', [CopyController::class, 'show']);
     Route::get('published-checklist/mine', [CopyController::class, 'showPublishedPerUser']);
-    Route::apiResource('published-checklist/mine/response', ResponseController::class);
+    Route::post('published-checklist/mine/response', [ResponseController::class, 'store']);
 
     Route::apiResource('findings', FindingController::class)->only(['store']);
 
